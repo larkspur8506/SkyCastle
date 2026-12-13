@@ -1540,6 +1540,20 @@ def _sb_browser_login(sb: Any, panel: str, email: str, password: str) -> bool:
     _sb_handle_cloudflare(sb)
     time.sleep(1)
 
+    # SkyCastle Panel 1.5.7 defaults to Discord/Passkey; expand Password first.
+    try:
+        if not sb.is_element_visible('input[type="password"]'):
+            sel = 'button:contains("Password")'
+            if sb.is_element_visible(sel):
+                try:
+                    sb.uc_click(sel)
+                except Exception:
+                    sb.click(sel)
+                log("expanded Password login form", "ok")
+                time.sleep(2)
+    except Exception as exc:  # noqa: BLE001
+        log(f"expand password form: {exc}", "info")
+
     email_sels = [
         'input[type="email"]',
         'input[name="email"]',
